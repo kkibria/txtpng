@@ -11,7 +11,7 @@ def validate_path(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Process a PNG file path.")
+    parser = argparse.ArgumentParser(description="Process a caption file.")
     
     # 1. Add a required positional argument
     # 'type=validate_path' runs our check automatically

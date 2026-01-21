@@ -44,11 +44,17 @@ WIDTH = 1920
 HEIGHT = 1080
 BOX_HEIGHT = 150
 # BOX_OPACITY = 128  # 0.5 opacity (128 out of 255)
-BOX_OPACITY = 96  # 0.5 opacity (128 out of 255)
+BOX_OPACITY = 10  # 0.5 opacity (128 out of 255)
+# BOX_OPACITY = 96  # 0.5 opacity (128 out of 255)
 BOX_COLOR = [0, 0, 0]      # Solid Black Text [R, G, B]
 # TEXT_COLOR = [255, 128+64, 0] # White [R, G, B]
 
 TEXT_COLOR = [255, 255, 255]  # White Background Box [R, G, B]
+TEXT_BG_COLOR = [255, 255, 0]  # White Background Box [R, G, B]
+BLUR_SIGMA=10
+RANK = 7
+RANKW = RANK
+RANKH = RANK
 def drawcaption_in_box(txt, fn):
 
     # 2. Create the Background Box Layer
@@ -67,12 +73,15 @@ def drawcaption_in_box(txt, fn):
     )
     # Position text mask in the center of the box area
     text_mask_centered = text_mask.gravity('centre', WIDTH, BOX_HEIGHT)
+    blurred_mask = text_mask_centered.rank(RANKW, RANKH, RANKW*RANKH-1).gaussblur(BLUR_SIGMA)
+  
     # Apply solid color and opaque alpha channel to text
     text_layer = text_mask_centered.new_from_image(TEXT_COLOR).bandjoin(text_mask_centered).copy(interpretation="srgb")
+    text_bg_layer = blurred_mask.new_from_image(TEXT_BG_COLOR).bandjoin(blurred_mask).copy(interpretation="srgb")
 
     # 4. Composite: Text (Opaque) OVER Box (Semi-Transparent)
     # This ensures the text has its own 1.0 opacity on top of the 0.5 box
-    caption_bar = box_layer.composite(text_layer, 'over')
+    caption_bar = box_layer.composite([text_bg_layer, text_layer], 'over')
 
     # 5. Place on Final 1080p Canvas
     final_image = caption_bar.gravity('south', WIDTH, HEIGHT)
